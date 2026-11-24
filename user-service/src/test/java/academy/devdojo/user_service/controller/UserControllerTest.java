@@ -5,6 +5,7 @@ import academy.devdojo.user_service.commons.UserUtils;
 import academy.devdojo.user_service.domain.User;
 import academy.devdojo.user_service.repository.UserData;
 import academy.devdojo.user_service.repository.UserHardCodedRepository;
+import academy.devdojo.user_service.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,6 +38,8 @@ class UserControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private UserData userData;
+    @MockitoBean
+    private UserRepository userRepository;
     @MockitoSpyBean
     private UserHardCodedRepository repository;
     private List<User> userList;

@@ -3,6 +3,7 @@ package academy.devdojo.user_service.service;
 import academy.devdojo.user_service.commons.UserUtils;
 import academy.devdojo.user_service.domain.User;
 import academy.devdojo.user_service.repository.UserHardCodedRepository;
+import academy.devdojo.user_service.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +26,8 @@ public class UserServiceTest {
     public UserService service;
     @Mock
     public UserHardCodedRepository repository;
+    @Mock
+    public UserRepository userRepository;
     private List<User> userList;
     @InjectMocks
     UserUtils userUtils;
@@ -39,7 +42,7 @@ public class UserServiceTest {
     @DisplayName("findAll returns list with found object when name exists")
     @Order(1)
     void findAll_ReturnsAllUsers_WhenArgumentIsNull() {
-        BDDMockito.when(repository.findAll()).thenReturn(userList);
+        BDDMockito.when(userRepository.findAll()).thenReturn(userList);
 
         var resultado = service.findAll(null);
 
@@ -86,7 +89,7 @@ public class UserServiceTest {
     @Test
     @DisplayName("findAll return a users witch given id ")
     @Order(5)
-    void findById_ThrowsResponseStatusException_WhenUserIsNotFound(){
+    void findById_ThrowsResponseStatusException_WhenUserIsNotFound() {
         var expectedUser = userList.getFirst();
         BDDMockito.when(repository.findById(expectedUser.getId())).thenReturn((Optional.empty()));
 
@@ -108,10 +111,11 @@ public class UserServiceTest {
         Assertions.assertThat(userSaved).isEqualTo(userToSave).hasNoNullFieldsOrProperties();
 
     }
+
     @Test
     @DisplayName("delete remove anime")
     @Order(7)
-    void delete_RemoveAnime_WhenSuccessful(){
+    void delete_RemoveAnime_WhenSuccessful() {
         var userToDelete = userList.getFirst();
 
         BDDMockito.when(repository.findById(userToDelete.getId())).thenReturn(Optional.of(userToDelete));
