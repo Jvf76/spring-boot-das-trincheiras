@@ -2,7 +2,6 @@ package academy.devdojo.user_service.service;
 
 import academy.devdojo.user_service.commons.UserUtils;
 import academy.devdojo.user_service.domain.User;
-import academy.devdojo.user_service.repository.UserHardCodedRepository;
 import academy.devdojo.user_service.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
@@ -25,9 +24,7 @@ public class UserServiceTest {
     @InjectMocks
     public UserService service;
     @Mock
-    public UserHardCodedRepository repository;
-    @Mock
-    public UserRepository userRepository;
+    public UserRepository repository;
     private List<User> userList;
     @InjectMocks
     UserUtils userUtils;
@@ -42,7 +39,7 @@ public class UserServiceTest {
     @DisplayName("findAll returns list with found object when name exists")
     @Order(1)
     void findAll_ReturnsAllUsers_WhenArgumentIsNull() {
-        BDDMockito.when(userRepository.findAll()).thenReturn(userList);
+        BDDMockito.when(repository.findAll()).thenReturn(userList);
 
         var resultado = service.findAll(null);
 
@@ -55,7 +52,7 @@ public class UserServiceTest {
     void findByName_ReturnsUser_WhenNameIsFound() {
         var user = userList.getFirst();
         var expectedUserFound = singletonList(user);
-        BDDMockito.when(repository.findFirstName(user.getFirstName())).thenReturn(expectedUserFound);
+        BDDMockito.when(repository.findByFirstNameIgnoreCase(user.getFirstName())).thenReturn(expectedUserFound);
 
         var userFound = service.findAll(user.getFirstName());
         Assertions.assertThat(userFound).containsExactlyElementsOf(expectedUserFound);
@@ -67,7 +64,7 @@ public class UserServiceTest {
     void find_ReturnsListEmpty_WhenNameIsNotFound() {
         var name = "José";
 
-        BDDMockito.when(repository.findFirstName(name)).thenReturn(emptyList());
+        BDDMockito.when(repository.findByFirstNameIgnoreCase(name)).thenReturn(emptyList());
 
         var userFound = service.findAll(name);
 
@@ -147,7 +144,7 @@ public class UserServiceTest {
         userToUpdate.setFirstName("GrandBlue");
 
         BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.of(userToUpdate));
-        BDDMockito.doNothing().when(repository).update(userToUpdate);
+        BDDMockito.when(repository.save(userToUpdate)).thenReturn(userToUpdate);
 
 
         Assertions.assertThatNoException().isThrownBy(() -> service.update(userToUpdate));
