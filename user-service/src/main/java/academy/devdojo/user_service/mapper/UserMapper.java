@@ -13,7 +13,7 @@ import java.util.List;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
-//    @Mapping(target = "id", expression = "java(java.util.concurrent.ThreadLocalRandom.current().nextLong(100_000))")
+//    @Mapping(target = "id", expression = "java(java.util.concurrent.ThreadLocalRandom.current().nextLong(100_000))")//gera um id aleatorio mas n é necessário pois o banco ja esta gerando o id automaticamente agora
     User toUserPostRequest(UserPostRequest postRequest);
 
     UserPostResponse toUserPostResponse(User user);

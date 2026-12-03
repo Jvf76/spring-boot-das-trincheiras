@@ -3,7 +3,6 @@ package academy.devdojo.user_service.controller;
 import academy.devdojo.user_service.commons.FileUtils;
 import academy.devdojo.user_service.commons.UserUtils;
 import academy.devdojo.user_service.domain.User;
-import academy.devdojo.user_service.repository.UserData;
 import academy.devdojo.user_service.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
@@ -35,8 +34,6 @@ class UserControllerTest {
     private static final String URL = "/v1/users";
     @Autowired
     private MockMvc mockMvc;
-    @MockitoBean
-    private UserData userData;
     @MockitoBean
     private UserRepository repository;
     private List<User> userList;
@@ -85,7 +82,6 @@ class UserControllerTest {
     @DisplayName("GET v1/joao?name=x return empty list when name is not found")
     @Order(3)
     void findAll_ReturnsEmptyList_WhenNameIsNull() throws Exception {
-        BDDMockito.when(userData.getUsers()).thenReturn(userList);
         var response = fileUtils.readResourceFile("users/get-user-x-name-200.json");
         var firstName = "x";
         mockMvc.perform(MockMvcRequestBuilders.get(URL).param("firstName", firstName))
@@ -115,7 +111,6 @@ class UserControllerTest {
     @DisplayName("GET v1/users/1 returns with given id")
     @Order(5)
     void findById_ReturnsUsersById_WhenSuccessful() throws Exception {
-        BDDMockito.when(userData.getUsers()).thenReturn(userList);
         var response = fileUtils.readResourceFile("users/get-user-by-id-404.json");
         var id = 99L;
         mockMvc.perform(MockMvcRequestBuilders.get(URL + "/{id}", id))
@@ -149,7 +144,6 @@ class UserControllerTest {
     @DisplayName("PUT v1/users updates a user")
     @Order(7)
     void update_CreatesUser_WhenSucessfull() throws Exception {
-        BDDMockito.when(userData.getUsers()).thenReturn(userList);
         var request = fileUtils.readResourceFile("users/put-request-user-200.json");
 
         var id = 1l;
@@ -171,7 +165,6 @@ class UserControllerTest {
     @DisplayName("PUT v1/users throws ThrowNotFound when user is not found")
     @Order(8)
     void update_ThrowsResponseStatusException_WhenUserIsNotFound() throws Exception {
-        BDDMockito.when(userData.getUsers()).thenReturn(userList);
         var request = fileUtils.readResourceFile("users/put-request-user-404.json");
         var response = fileUtils.readResourceFile("users/put-user-by-id-404.json");
         mockMvc.perform(MockMvcRequestBuilders
@@ -204,7 +197,6 @@ class UserControllerTest {
     @DisplayName("delete remove user")
     @Order(10)
     void delete_ThrowResponseStatusException_WhenUserIsNotFound() throws Exception {
-        BDDMockito.when(userData.getUsers()).thenReturn(userList);
         var id = 99L;
         var response = fileUtils.readResourceFile("users/delete-user-by-id-404.json");
         mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/{id}", id))

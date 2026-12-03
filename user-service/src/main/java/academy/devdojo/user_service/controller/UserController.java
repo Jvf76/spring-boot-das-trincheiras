@@ -24,8 +24,8 @@ public class UserController {
     private final UserService service;
 
     @GetMapping
-    public ResponseEntity<List<UserGetResponse>> listAll(@RequestParam(required = false) String firstName) {
-        var userList = service.findAll(firstName);
+    public ResponseEntity<List<UserGetResponse>> listAll(@RequestParam(required = false) String findFirst) {
+        var userList = service.findAll(findFirst);
 
         var response = mapper.toUserGetResponseList(userList);
 
