@@ -1,5 +1,6 @@
 package academy.devdojo.user_service.service;
 
+import academy.devdojo.exception.EmailAlreadyExistsException;
 import academy.devdojo.user_service.commons.UserUtils;
 import academy.devdojo.user_service.domain.User;
 import academy.devdojo.user_service.repository.UserRepository;
@@ -102,6 +103,7 @@ public class UserServiceTest {
     void save_CreatesUser_WhenSucessful() {
         var userToSave = User.builder().id(99L).firstName("Jose").lastName("Silva").email("jose@gmail").build();
         BDDMockito.when(repository.save(userToSave)).thenReturn(userToSave);
+        BDDMockito.when(repository.findByEmail(userToSave.getEmail())).thenReturn(Optional.empty());
 
         var userSaved = service.saved(userToSave);
 
@@ -140,10 +142,12 @@ public class UserServiceTest {
     @DisplayName("update user")
     @Order(9)
     void update_UpdateAnime_WhenSucessful() {
-        var userToUpdate = userList.getFirst();
-        userToUpdate.setFirstName("GrandBlue");
+        var userToUpdate = userList.getFirst().withFirstName("GrandBlue");
+        var email = userToUpdate.getEmail();
+        var id = userToUpdate.getId();
 
         BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.of(userToUpdate));
+        BDDMockito.when(repository.findByEmailAndIdNot(email, id)).thenReturn(Optional.empty());
         BDDMockito.when(repository.save(userToUpdate)).thenReturn(userToUpdate);
 
 
@@ -152,9 +156,9 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("update anime")
+    @DisplayName("update throws ResponseStatusException when user is not found")
     @Order(10)
-    void update_ThrowsResponseStatusException_WhenAnimeIsNotFound() {
+    void update_ThrowsResponseStatusException_WhenUserIsNotFound() {
         var userToUpdate = userList.getFirst();
 
         BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.empty());
@@ -163,6 +167,43 @@ public class UserServiceTest {
         Assertions.assertThatException()
                 .isThrownBy(() -> service.update(userToUpdate))
                 .isInstanceOf(ResponseStatusException.class);
+
+    }
+
+    @Test
+    @DisplayName("update throws EmailAlreadyExistsException when email belongs to another user")
+    @Order(11)
+    void update_ThrowsEmailExistsException_WhenEmailBeLongToAnotherUser() {
+        var saveUser = userList.getLast();
+        var userToUpdate = userList.getFirst();
+        var email = userToUpdate.getEmail();
+        var id = userToUpdate.getId();
+
+        BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.of(userToUpdate));
+        BDDMockito.when(repository.findByEmailAndIdNot(email, id)).thenReturn(Optional.of(saveUser));
+
+
+        Assertions.assertThatException()
+                .isThrownBy(() -> service.update(userToUpdate))
+                .isInstanceOf(EmailAlreadyExistsException.class);
+
+    }
+
+    @Test
+    @DisplayName("save throws EmailAlreadyExistsException when email belongs to another user")
+    @Order(11)
+    void save_ThrowsEmailExistsException_WhenEmailExists() {
+        var saveUser = userList.getLast();
+        var userToSave = userList.getFirst();
+        var email = userToSave.getEmail();
+
+
+        BDDMockito.when(repository.findByEmail(email)).thenReturn(Optional.of(saveUser));
+
+
+        Assertions.assertThatException()
+                .isThrownBy(() -> service.update(userToSave))
+                .isInstanceOf(EmailAlreadyExistsException.class);
 
     }
 
