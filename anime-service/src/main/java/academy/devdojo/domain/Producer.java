@@ -27,4 +27,15 @@ public class Producer {
     private LocalDateTime createdAt;
 
 
+    public Producer withId(Long id) {
+        return this.id == id ? this : new Producer(id, this.name, this.createdAt);
+    }
+
+    public Producer withName(String name) {
+        return this.name == name ? this : new Producer(this.id, name, this.createdAt);
+    }
+
+    public Producer withCreatedAt(LocalDateTime createdAt) {
+        return this.createdAt == createdAt ? this : new Producer(this.id, this.name, createdAt);
+    }
 }

@@ -2,6 +2,8 @@ package academy.devdojo.service;
 
 import academy.devdojo.commons.ProducerUtils;
 import academy.devdojo.domain.Producer;
+import academy.devdojo.exception.EmailAlreadyExistsException;
+import academy.devdojo.repository.ProducerRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +26,7 @@ class ProducerServiceTest {
     @InjectMocks
     private ProducerService service;
     @Mock
-    private ProducerHardCodedRepository repository;
+    private ProducerRepository repository;
     private List<Producer> producerList;
 
     @InjectMocks
@@ -139,14 +141,31 @@ class ProducerServiceTest {
     @DisplayName("update producer")
     @Order(9)
     void update_UpdateProducer_WhenSucessful() {
-        var producerToUpdate = producerList.getFirst();
+        var producerToUpdate = producerList.getFirst().withName("GrandBlue");
         producerToUpdate.setName("Aniplex");
 
         BDDMockito.when(repository.findById(producerToUpdate.getId())).thenReturn(Optional.of(producerToUpdate));
-        BDDMockito.doNothing().when(repository).update(producerToUpdate);
-
+        BDDMockito.when(repository.save(producerToUpdate)).thenReturn(producerToUpdate);
         Assertions.assertThatNoException().isThrownBy(() -> service.update(producerToUpdate));
 
     }
+
+    @Test
+    @DisplayName("update throws ResponseStatusException when producer is not found")
+    @Order(10)
+    void update_ThrowsResponseStatusException_WhenProducerIsNotFound() {
+        var userToUpdate = producerList.getFirst();
+
+        BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.empty());
+
+
+        Assertions.assertThatException()
+                .isThrownBy(() -> service.update(userToUpdate))
+                .isInstanceOf(ResponseStatusException.class);
+
+    }
+
+
+
 
 }
