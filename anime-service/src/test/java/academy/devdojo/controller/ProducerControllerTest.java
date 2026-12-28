@@ -3,8 +3,7 @@ package academy.devdojo.controller;
 import academy.devdojo.commons.FileUtils;
 import academy.devdojo.commons.ProducerUtils;
 import academy.devdojo.domain.Producer;
-import academy.devdojo.repository.ProducerData;
-import academy.devdojo.repository.ProducerHardCodedRepository;
+import academy.devdojo.repository.ProducerRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,11 +35,8 @@ class ProducerControllerTest {
     private static final String URL = "/v1/producers";
     @Autowired
     private MockMvc mockMvc;
-
-    @MockitoBean
-    private ProducerData producerData;
     @MockitoSpyBean
-    private ProducerHardCodedRepository repository;
+    private ProducerRepository repository;
     private List<Producer> producerList;
     @Autowired
     private FileUtils fileUtils;
@@ -48,18 +44,18 @@ class ProducerControllerTest {
     private ProducerUtils producerUtils;
 
 
-    @BeforeEach
-    void init() {
-
-        producerList = producerUtils.newProducerList();
-
-    }
+//    @BeforeEach
+//    void init() {
+//
+//        producerList = producerUtils.newProducerList();
+//
+//    }
 
     @Test
     @DisplayName("GET v1/producers return a list with all producers when argument is null")
     @Order(1)
     void findAll_ReturnsAllProducers_WhenArgumentIsNull() throws Exception {
-        BDDMockito.when(producerData.getProducers()).thenReturn(producerList);
+        BDDMockito.when(repository.findAll()).thenReturn(producerList);
         var response = fileUtils.readResourceFile("producer/get-producer-null-name-200.json");
         mockMvc.perform(MockMvcRequestBuilders.get(URL))
                 .andDo(MockMvcResultHandlers.print())
@@ -71,7 +67,7 @@ class ProducerControllerTest {
     @DisplayName("GET v1/producers?param=Ufotable returns list with object when name exists")
     @Order(2)
     void findAll_ReturnsFoundProducerInList_WhenNameIsFound() throws Exception {
-        BDDMockito.when(producerData.getProducers()).thenReturn(producerList);
+        BDDMockito.when(repository.getProducers()).thenReturn(producerList);
         var response = fileUtils.readResourceFile("producer/get-producer-ufotable-name-200.json");
         var name = "Ufotable";
         mockMvc.perform(MockMvcRequestBuilders.get(URL).param("name", name))
