@@ -1,9 +1,14 @@
 package academy.devdojo.controller;
 
+import academy.devdojo.commons.AnimeUtils;
 import academy.devdojo.commons.FileUtils;
 import academy.devdojo.commons.ProducerUtils;
 import academy.devdojo.domain.Producer;
+import academy.devdojo.mapper.AnimeMapperImpl;
+import academy.devdojo.mapper.ProducerMapperImpl;
 import academy.devdojo.repository.ProducerRepository;
+import academy.devdojo.service.AnimeService;
+import academy.devdojo.service.ProducerService;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,6 +19,7 @@ import org.mockito.BDDMockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -30,13 +36,14 @@ import java.util.stream.Stream;
 
 @WebMvcTest(controllers = ProducerController.class) // vai startar apenas o necessário para fazer o teste da camada WEB
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@ComponentScan(basePackages = {"academy.devdojo"})
+@ComponentScan(basePackages = {"extern.dependency"})
+@Import({ProducerService.class, ProducerUtils.class, FileUtils.class, ProducerMapperImpl.class})
 //@ActiveProfiles("test")
 class ProducerControllerTest {
     private static final String URL = "/v1/producers";
     @Autowired
     private MockMvc mockMvc;
-    @MockitoSpyBean
+    @MockitoBean
     private ProducerRepository repository;
     private List<Producer> producerList;
     @Autowired
@@ -68,13 +75,13 @@ class ProducerControllerTest {
     @DisplayName("GET v1/producers?param=Ufotable returns list with object when name exists")
     @Order(2)
     void findAll_ReturnsFoundProducerInList_WhenNameIsFound() throws Exception {
-        var response = fileUtils.readResourceFile("users/get-user-joao-name-200.json");
-        var firstName = "Joao";
-        var joao = producerList.stream().filter(producer -> producer.getName().equals(firstName)).findFirst().orElse(null);
+        var response = fileUtils.readResourceFile("producer/get-producer-ufotable-name-200.json");
+        var name = "Ufotable";
+        var ufotable = producerList.stream().filter(producer -> producer.getName().equals(name)).findFirst().orElse(null);
 
-        BDDMockito.when(repository.findByName(firstName)).thenReturn(Collections.singletonList(joao));
+        BDDMockito.when(repository.findByName(name)).thenReturn(Collections.singletonList(ufotable));
 
-        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("firstName", firstName))
+        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("name", name))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().json(response));

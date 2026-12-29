@@ -3,8 +3,9 @@ package academy.devdojo.controller;
 import academy.devdojo.commons.AnimeUtils;
 import academy.devdojo.commons.FileUtils;
 import academy.devdojo.domain.Anime;
-import academy.devdojo.repository.AnimeData;
-import academy.devdojo.repository.AnimeHardCodedRepository;
+import academy.devdojo.mapper.AnimeMapperImpl;
+import academy.devdojo.repository.AnimeRepository;
+import academy.devdojo.service.AnimeService;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,30 +16,31 @@ import org.mockito.BDDMockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
-@WebMvcTest(controllers = AnimeControllerTest.class) // vai startar apenas o necessário para fazer o teste da camada WEB
+@WebMvcTest(controllers = AnimeController.class) // vai startar apenas o necessário para fazer o teste da camada WEB
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@ComponentScan(basePackages = {"extern.dependency", "academy.devdojo"})
+@ComponentScan(basePackages = {"extern.dependency"})
+@Import({AnimeService.class, AnimeUtils.class, FileUtils.class, AnimeMapperImpl.class})
+
 class AnimeControllerTest {
     private static final String URL = "/v1/animes";
     @Autowired
     private MockMvc mockMvc;
     @MockitoBean
-    private AnimeData animeData;
-    @MockitoSpyBean
-    private AnimeHardCodedRepository repository;
+    private AnimeRepository repository;
     private List<Anime> animeList;
     @Autowired
     private ResourceLoader resourceLoader;
@@ -56,7 +58,7 @@ class AnimeControllerTest {
     @DisplayName("GET v1/animes return a list with all animes when argument is null")
     @Order(1)
     void findAll_ReturnsAllAnime_WhenArgumentIsNull() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
+        BDDMockito.when(repository.findAll()).thenReturn(animeList);
         var response = fileUtils.readResourceFile("anime/get-anime-null-name-200.json");
 
         mockMvc.perform(MockMvcRequestBuilders.get(URL))
@@ -69,9 +71,12 @@ class AnimeControllerTest {
     @DisplayName("GET v1/animes?param=One Piece returns list with object when name exists")
     @Order(2)
     void findAll_ReturnsFoundAnimeInList_WhenNameIsFound() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var response = fileUtils.readResourceFile("anime/get-anime-onepiece-name-200.json");
         var name = "One Piece";
+        var onePiece = animeList.stream().filter(anime -> anime.getName().equals(name)).findFirst().orElseThrow(null);
+
+        BDDMockito.when(repository.findByName(name)).thenReturn(Collections.singletonList(onePiece));
+
         mockMvc.perform(MockMvcRequestBuilders.get(URL).param("name", name))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -82,7 +87,6 @@ class AnimeControllerTest {
     @DisplayName("GET v1/anime?name=x return empty list when name is not found")
     @Order(3)
     void findAll_ReturnsEmptyList_WhenNameIsNull() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var response = fileUtils.readResourceFile("anime/get-anime-x-name-200.json");
         var name = "x";
         mockMvc.perform(MockMvcRequestBuilders.get(URL).param("name", name))
@@ -95,9 +99,12 @@ class AnimeControllerTest {
     @DisplayName("findAll return a anime witch given id")
     @Order(4)
     void findById_ReturnsAllAnimeById_WhenSuccessful() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var response = fileUtils.readResourceFile("anime/get-anime-by-id-200.json");
         var id = 1L;
+        var foundAnime = animeList.stream().filter(anime -> anime.getId().equals(id)).findFirst();
+        BDDMockito.when(repository.findById(id)).thenReturn(foundAnime);
+
+
         mockMvc.perform(MockMvcRequestBuilders.get(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -108,7 +115,6 @@ class AnimeControllerTest {
     @DisplayName("findById throws ResponseStatusException when is not found")
     @Order(5)
     void findById_ThrowsNotFound_WhenAnimeIsNotFound() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var response = fileUtils.readResourceFile("anime/get-anime-by-id-404.json");
 
         var id = 99L;
@@ -144,9 +150,12 @@ class AnimeControllerTest {
     @DisplayName("PUT v1/anime updates a anime")
     @Order(7)
     void update_CreatesAnime_WhenSucessfull() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
-
         var request = fileUtils.readResourceFile("anime/put-request-anime-200.json");
+        var id = 1l;
+        var foundAnime = animeList.stream().filter(anime -> anime.getId().equals(id)).findFirst();
+
+        BDDMockito.when(repository.findById(id)).thenReturn(foundAnime);
+
         mockMvc.perform(MockMvcRequestBuilders
                         .put(URL)
                         .content(request)
@@ -160,7 +169,6 @@ class AnimeControllerTest {
     @DisplayName("PUT v1/animes throws ThrowNotFound when anime is not found")
     @Order(8)
     void update_ThrowsNotFound_WhenAnimeIsNotFound() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var request = fileUtils.readResourceFile("anime/put-request-anime-404.json");
         var response = fileUtils.readResourceFile("anime/put-anime-by-id-404.json");
         mockMvc.perform(MockMvcRequestBuilders
@@ -178,8 +186,11 @@ class AnimeControllerTest {
     @DisplayName("DELETE v1/animes/1 remove an anime")
     @Order(9)
     void delete_RemoveAnime_WhenSuccessful() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var id = animeList.getFirst().getId();
+        var foundAnime = animeList.stream().filter(anime -> anime.getId().equals(id)).findFirst();
+        BDDMockito.when(repository.findById(id)).thenReturn(foundAnime);
+
+
         mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNoContent());
@@ -190,9 +201,11 @@ class AnimeControllerTest {
     @DisplayName("delete remove anime")
     @Order(10)
     void delete_ThrowsNotFound_WhenAnimeIsNotFound() throws Exception {
-        BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
         var response = fileUtils.readResourceFile("anime/delete-anime-by-id-404.json");
         var id = 99L;
+        var foundAnime = animeList.stream().filter(anime -> anime.getId().equals(id)).findFirst();
+        BDDMockito.when(repository.findById(id)).thenReturn(foundAnime);
+
         mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNotFound())

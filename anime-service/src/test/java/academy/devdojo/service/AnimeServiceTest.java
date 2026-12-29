@@ -2,7 +2,7 @@ package academy.devdojo.service;
 
 import academy.devdojo.commons.AnimeUtils;
 import academy.devdojo.domain.Anime;
-import academy.devdojo.repository.AnimeHardCodedRepository;
+import academy.devdojo.repository.AnimeRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,11 +10,8 @@ import org.mockito.BDDMockito;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,7 +24,7 @@ public class AnimeServiceTest {
     @InjectMocks
     public AnimeService service;
     @Mock
-    public AnimeHardCodedRepository repository;
+    public AnimeRepository repository;
     private List<Anime> animeList;
     @InjectMocks
     AnimeUtils animeUtils;
@@ -106,7 +103,7 @@ public class AnimeServiceTest {
     @DisplayName("save creates a anime")
     @Order(6)
     void save_CreatesAnime_WhenSucessful() {
-        var animesToSave = Anime.builder().id(99L).name("MAPPA").build();// cria o anime
+        var animesToSave = Anime.builder().id(99L).name("One Piece").build();// cria o anime
 
         BDDMockito.when(repository.save(animesToSave)).thenReturn(animesToSave);
 
@@ -146,11 +143,11 @@ public class AnimeServiceTest {
     @DisplayName("update anime")
     @Order(9)
     void update_UpdateAnime_WhenSucessful() {
-        var animeToUpdate = animeList.getFirst();
-        animeToUpdate.setName("GrandBlue");
+        var animeToUpdate = animeList.getFirst().withName("Sword Art Online");
+        animeToUpdate.setName("One punch");
 
         BDDMockito.when(repository.findById(animeToUpdate.getId())).thenReturn(Optional.of(animeToUpdate));
-        BDDMockito.doNothing().when(repository).update(animeToUpdate);
+        BDDMockito.when(repository.save(animeToUpdate)).thenReturn(animeToUpdate);
 
 
         Assertions.assertThatNoException().isThrownBy(() -> service.update(animeToUpdate));
