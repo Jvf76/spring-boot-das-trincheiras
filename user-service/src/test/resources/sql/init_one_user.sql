@@ -1,0 +1,1 @@
+insert into "user" (email,first_name,last_nameai) values ('joao@gmail','Joao','Silva')

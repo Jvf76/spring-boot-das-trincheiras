@@ -1,13 +1,10 @@
 package academy.devdojo.controller;
 
-import academy.devdojo.commons.AnimeUtils;
 import academy.devdojo.commons.FileUtils;
 import academy.devdojo.commons.ProducerUtils;
 import academy.devdojo.domain.Producer;
-import academy.devdojo.mapper.AnimeMapperImpl;
 import academy.devdojo.mapper.ProducerMapperImpl;
 import academy.devdojo.repository.ProducerRepository;
-import academy.devdojo.service.AnimeService;
 import academy.devdojo.service.ProducerService;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
@@ -22,7 +19,6 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
@@ -285,12 +281,11 @@ class ProducerControllerTest {
     }
 
 
-
     private static List<String> allRequiredErros() {
         var nameRequiredError = "The field 'name' is required";
 
 
-        return new ArrayList<>( List.of(nameRequiredError));
+        return new ArrayList<>(List.of(nameRequiredError));
     }
 
 

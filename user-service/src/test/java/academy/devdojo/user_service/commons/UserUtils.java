@@ -22,4 +22,12 @@ public class UserUtils {
     public User newUserToSave() {
         return User.builder().id(29L).firstName("Joao").build();
     }
+
+    public User newUserToPersist() {
+        return User.builder()
+                .firstName("Joao")
+                .lastName("Caixeta")
+                .email("joao@email.com")
+                .build();
+    }
 }
