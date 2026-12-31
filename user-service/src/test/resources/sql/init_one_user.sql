@@ -1,1 +1,1 @@
-insert into "user" (email,first_name,last_nameai) values ('joao@gmail','Joao','Silva')
+insert into "user" (email,first_name,last_name) values ('joao@gmail','Joao','Silva')
